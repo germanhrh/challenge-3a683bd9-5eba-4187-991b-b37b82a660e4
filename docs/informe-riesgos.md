@@ -4,7 +4,6 @@
 **Alcance:** aplicación BancoSeguro (Spring Boot 3.4.13, Java 21) ejecutada en `http://localhost:8081`, y su modelo de dominio.
 **Herramienta:** OWASP ZAP 2.17.1.
 **Evidencia:** [`evidencias/zap-report-bancoseguro.html`](evidencias/zap-report-bancoseguro.html)
-**Estado del documento:** BORRADOR. Las puntuaciones de probabilidad e impacto son una propuesta pendiente de revisión por el autor.
 
 ## 1. Metodología
 
