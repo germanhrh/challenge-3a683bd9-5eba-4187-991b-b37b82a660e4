@@ -42,7 +42,21 @@ Los 15 hallazgos están en `VulnerabilityScannerAdapter.java`, el archivo del re
 
 **Causa común:** el archivo era un stub. Sus métodos solo lanzaban `UnsupportedOperationException`, así que lo que debían usar quedaba sin usar. No eran defectos de seguridad.
 
-**Corrección:** se implementó la lógica de `VulnerabilityScannerAdapter`: `scan`, `invokeSnykScan`, `invokeSonarLintScan`, `filterCriticalVulnerabilities`, `determineStatus` y `mapResults`. Con eso se usan los campos, parámetros e imports y se retiró el `TODO(reto)`.
+**Corrección:** se implementó la lógica de `VulnerabilityScannerAdapter`, que coordina el escaneo con Snyk y SonarLint y produce un `VulnerabilityReport`. Con eso se usan los campos, parámetros e imports y se retiró el `TODO(reto)`.
+
+| Método | Qué hace |
+|---|---|
+| `scan()` | Método principal. Crea dos listas vacías (vulnerabilidades y advertencias), ejecuta el escaneo de Snyk y el de SonarLint, filtra las críticas, calcula el estado y devuelve un `VulnerabilityReport` con un id único (UUID), la fecha del escaneo en UTC, todas las vulnerabilidades encontradas, la herramienta `Snyk+SonarLint` y el estado. |
+| `invokeSnykScan(...)` | Llama a `snykClient.scanProject("bancoseguro")` y agrega los resultados a la lista común. Si el cliente devuelve `null`, no agrega nada. Si lanza una excepción, la captura, la registra con `logger.warn` y añade un mensaje a la lista de advertencias, sin interrumpir el escaneo. |
+| `invokeSonarLintScan(...)` | Igual que el anterior, pero con `sonarLintClient`. Un fallo de una herramienta no impide que la otra se ejecute. |
+| `filterCriticalVulnerabilities(...)` | Devuelve solo las vulnerabilidades con severidad `CRITICAL` (usando `Vulnerability::isCritical`). Si recibe `null`, devuelve una lista vacía. |
+| `determineStatus(...)` | Devuelve `FAILED` si hay vulnerabilidades críticas, `WARNING` si no hay críticas pero hubo advertencias (por ejemplo, una herramienta falló) y `PASSED` si no hay ninguna de las dos. |
+| `mapResults(...)` | Convierte una lista de vulnerabilidades en un `VulnerabilityReport`. Trata `null` como lista vacía, filtra las críticas, calcula el estado y construye el informe con UUID y fecha en UTC. |
+
+**Decisiones de diseño:**
+- Un fallo de una herramienta se convierte en advertencia (`WARNING`) y no detiene el escaneo.
+- El proyecto consultado se identifica con el nombre fijo `"bancoseguro"`.
+- La fecha usa `ZoneId.of("UTC")` para que el resultado no dependa de la zona horaria de la máquina (regla S8688 de SonarLint).
 
 Tras la implementación, SonarLint reportó 3 avisos nuevos, que también se corrigieron:
 
