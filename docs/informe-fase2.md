@@ -111,6 +111,7 @@ Las vulnerabilidades altas y críticas restantes están solo en componentes de S
 
 ## 7. Limitaciones
 
+- **Los resultados de Snyk dependen de la fecha del escaneo.** Las cifras de este informe (141 antes, 36 después) corresponden a los escaneos del 14 de diciembre de 2026. La base de vulnerabilidades de Snyk se actualiza continuamente, por lo que un nuevo escaneo sobre el mismo `pom.xml` puede mostrar más hallazgos sin que el código haya cambiado. Un reescaneo posterior (28 de diciembre de 2026) reportó 73, porque se publicaron avisos nuevos sobre componentes ya presentes, como Tomcat 10.1.61 (corregido en 10.1.63) y Jackson 2.21.8. Se decidió no perseguir esos avisos nuevos y conservar como evidencia el escaneo del 14 de diciembre, que es el que respaldan los archivos de `evidencias/fase2/`.
 - Snyk Code no estuvo disponible, así que no se hizo análisis de seguridad del código fuente con Snyk.
 - No se ejecutaron pruebas, solo compilación.
 - La implementación de `VulnerabilityScannerAdapter` compila, pero no se ejecutó ni se probó, porque no hay casos de prueba en el repositorio.
